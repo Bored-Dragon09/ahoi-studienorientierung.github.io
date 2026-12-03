@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="de" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHOI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QR Scanner Library (html5-qrcode) -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#eef6ff',
+                            100: '#d9eaff',
+                            500: '#0066ff',
+                            600: '#0052cc',
+                            700: '#003d99',
+                        },
+                        navy: {
+                            800: '#112240',
+                            900: '#0a192f',
+                            950: '#020c1b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-pattern {
+            background-color: #0a192f;
+            background-image: radial-gradient(rgba(0, 102, 255, 0.15) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .print-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+            .print-card { break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="min-h-full flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-ocean-500 selection:text-white">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Logo & Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-navy-900 text-ocean-400 flex items-center justify-center shadow-md shadow-navy-900/10">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-2xl tracking-tight text-navy-900">AHOI</span>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-600 border border-ocean-200">Studienorientierung</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Website für das Thema Studienorientierung</p>
+                </div>
+            </div>
+
+            <!-- Ansicht-Umschalter -->
+            <nav class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 w-full sm:w-auto">
+                <button id="btn-view-visitor" onclick="switchView('visitor')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-navy-900 shadow-xs cursor-pointer">
+                    <i data-lucide="qr-code" class="w-4 h-4 text-ocean-600"></i>
+                    <span>Besucher-Ansicht</span>
+                </button>
+                <button id="btn-view-manage" onclick="requestManageAccess()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-navy-900 cursor-pointer">
+                    <i id="manage-lock-icon" data-lucide="lock" class="w-4 h-4 text-slate-500"></i>
+                    <span>QR-Codes hochladen</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== TOAST BENACHRICHTIGUNGEN ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- ==================== BESUCHER-ANSICHT (STANDARD) ==================== -->
+    <main id="view-visitor" class="flex-1 no-print">
+        
+        <!-- Intro-Banner -->
+        <section class="hero-pattern text-white relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-ocean-100 text-xs font-semibold mb-4">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-ocean-400"></i>
+                            <span>Informationen zur Studienorientierung</span>
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-tight mb-3">
+                            Der passende Kurs für deine Informationen für dein Wunschstudium
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                            Willkommen bei <strong class="text-white">der Gruppe AHOI</strong>!
+                        </p>
+                    </div>
+
+                    <!-- Hilfs-Aktionen für Besucher -->
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                        <button onclick="openScannerModal()" class="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-ocean-500 hover:bg-ocean-600 text-white font-semibold text-sm shadow-lg shadow-ocean-500/25 transition cursor-pointer">
+                            <i data-lucide="camera" class="w-5 h-5"></i>
+                            <span>QR-Code mit Kamera scannen</span>
+                        </button>
+                        <button onclick="requestManageAccess()" class="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 text-sm font-medium transition cursor-pointer">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                            <span>Admin: QR-Codes hochladen</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter-Leiste & Suche -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <!-- Kategorie Filter-Pills (strikt Studienorientierung) -->
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
+                    <button onclick="setFilter('Alle')" data-cat="Alle" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-white shadow-xs shrink-0 transition cursor-pointer">
+                        Alle Themen
+                    </button>
+                    <button onclick="setFilter('Studienwahl-Tests')" data-cat="Studienwahl-Tests" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 shrink-0 transition cursor-pointer">
+                        🧭 Studienwahl-Tests
+                    </button>
+                    <button onclick="setFilter('Studiengänge & Fächer')" data-cat="Studiengänge & Fächer" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 shrink-0 transition cursor-pointer">
+                        🎓 Studiengänge & Fächer
+                    </button>
+                    <button onclick="setFilter('Hochschulen & Campus')" data-cat="Hochschulen & Campus" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 shrink-0 transition cursor-pointer">
+                        🏛️ Hochschulen & Campus
+                    </button>
+                    <button onclick="setFilter('Bewerbung & NC')" data-cat="Bewerbung & NC" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 shrink-0 transition cursor-pointer">
+                        📋 Bewerbung & NC
+                    </button>
+                    <button onclick="setFilter('Studienfinanzierung & BAföG')" data-cat="Studienfinanzierung & BAföG" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 shrink-0 transition cursor-pointer">
+                        💶 Studienfinanzierung & BAföG
+                    </button>
+                </div>
+
+                <!-- Suchfeld -->
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="renderVisitorCards()" placeholder="Studiengang, Test oder Stichwort..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-ocean-500 focus:outline-none text-sm text-navy-900 placeholder-slate-400 shadow-2xs">
+                </div>
+            </div>
+
+            <!-- QR-Code Informations-Karten Grid -->
+            <div id="visitor-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamisch gerenderte Karten -->
+            </div>
+
+            <!-- Leer-Zustand -->
+            <div id="visitor-empty-state" class="hidden bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-xl mx-auto mt-6">
+                <div class="w-14 h-14 rounded-2xl bg-ocean-50 text-ocean-600 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="qr-code" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-display text-xl font-bold text-navy-900 mb-2">Keine QR-Codes gefunden</h3>
+                <p class="text-slate-500 text-sm mb-6">Für diesen Filter gibt es aktuell keine Einträge oder es wurden noch keine eigenen QR-Codes hochgeladen.</p>
+                <button onclick="requestManageAccess()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition cursor-pointer">
+                    Admin-Bereich öffnen & QR-Code hochladen
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== VERWALTUNG: QR-CODES HOCHLADEN (PASSWORTGESCHÜTZT) ==================== -->
+    <main id="view-manage" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 no-print">
+        
+        <!-- Kopfzeile Verwaltung -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold mb-2">
+                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                    <span>Admin-Bereich entsperrt</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">
+                    QR-Codes zur Studienorientierung verwalten
+                </h2>
+                <p class="text-slate-500 text-sm mt-1">
+                    Lade deine vorbereiteten QR-Code-Bilder (PNG, JPG, SVG, WebP) hoch und ergänze Infos zu Tests, Studiengängen oder Hochschulen.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="printQRSheet()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>QR-Übersicht drucken</span>
+                </button>
+                <button onclick="exportBackup()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium transition cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Sichern</span>
+                </button>
+                <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Laden</span>
+                    <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
+                </label>
+                <button onclick="lockAdminMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition cursor-pointer">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Sperren</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Formular zum Hochladen / Erstellen -->
+            <div class="lg:col-span-1 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 id="form-title" class="font-display text-lg font-bold text-navy-900">
+                        Neuen QR-Code hochladen
+                    </h3>
+                    <button id="btn-cancel-edit" onclick="resetUploadForm()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+                        Abbrechen
+                    </button>
+                </div>
+
+                <form onsubmit="handleSaveCard(event)" class="space-y-5">
+                    <input type="hidden" id="edit-card-id">
+
+                    <!-- Titel -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            1. Titel / Station / Test *
+                        </label>
+                        <input type="text" id="card-title" required placeholder="z. B. Online Self-Assessment (OSA)..."
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-ocean-500 focus:outline-none text-sm text-navy-900">
+                    </div>
+
+                    <!-- QR-Code Bild Upload -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            2. QR-Code Bilddatei hochladen *
+                        </label>
+                        <div class="border-2 border-dashed border-slate-200 hover:border-ocean-500 rounded-2xl p-5 text-center bg-slate-50 transition relative">
+                            <input type="file" id="card-image-file" accept="image/*" onchange="handleImageUpload(event)"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div id="upload-placeholder" class="space-y-2">
+                                <div class="w-10 h-10 rounded-xl bg-white text-ocean-600 flex items-center justify-center mx-auto shadow-2xs border border-slate-200">
+                                    <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                                </div>
+                                <p class="text-xs font-semibold text-navy-900">QR-Code Bild hierher ziehen oder auswählen</p>
+                                <p class="text-[11px] text-slate-400">PNG, JPG, SVG, WebP</p>
+                            </div>
+                            <div id="upload-preview-container" class="hidden flex flex-col items-center gap-2">
+                                <img id="upload-preview-img" src="" alt="Vorschau" class="w-32 h-32 object-contain bg-white rounded-lg border border-slate-200 p-1">
+                                <span class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Bild erfolgreich geladen
+                                </span>
+                                <span class="text-[11px] text-slate-400">Klicken zum Ändern</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kategorie (strikt Studienorientierung) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            3. Themenbereich (Studienorientierung)
+                        </label>
+                        <select id="card-category" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-ocean-500 focus:outline-none text-sm text-navy-900">
+                            <option value="Studienwahl-Tests">🧭 Studienwahl-Tests</option>
+                            <option value="Studiengänge & Fächer">🎓 Studiengänge & Fächer</option>
+                            <option value="Hochschulen & Campus">🏛️ Hochschulen & Campus</option>
+                            <option value="Bewerbung & NC">📋 Bewerbung & NC</option>
+                            <option value="Studienfinanzierung & BAföG">💶 Studienfinanzierung & BAföG</option>
+                        </select>
+                    </div>
+
+                    <!-- Beschreibung -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            4. Kurze Beschreibung für Studieninteressierte *
+                        </label>
+                        <textarea id="card-desc" rows="3" required placeholder="Erkläre kurz, welchen Studienwahl-Test, Studiengang oder welche Hochschul-Info Besucher unter diesem QR-Code finden..."
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-ocean-500 focus:outline-none text-sm text-navy-900"></textarea>
+                    </div>
+
+                    <!-- Optionaler Direktlink -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            5. Ziel-Link (Optional, z. B. Website-URL)
+                        </label>
+                        <input type="url" id="card-link" placeholder="https://..."
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-ocean-500 focus:outline-none text-sm text-navy-900">
+                    </div>
+
+                    <!-- NEU: 6. PDF-Datei hochladen (für Viewer & QR-Code) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            6. PDF-Datei hinterlegen (Optional)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="file" id="card-pdf-file" accept="application/pdf" onchange="handlePdfUpload(event)"
+                                class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-ocean-50 file:text-ocean-700 hover:file:bg-ocean-100 cursor-pointer">
+                            <button type="button" id="btn-remove-pdf" onclick="removePdfUpload()" class="hidden text-xs font-semibold text-rose-600 hover:underline shrink-0">
+                                Entfernen
+                            </button>
+                        </div>
+                        <p id="pdf-upload-status" class="text-[11px] text-emerald-600 font-semibold mt-1.5 hidden"></p>
+                    </div>
+
+                    <!-- Absende-Button -->
+                    <button type="submit" id="btn-submit-card" class="w-full py-3.5 px-4 rounded-xl bg-ocean-500 hover:bg-ocean-600 text-white font-bold text-sm shadow-md shadow-ocean-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>QR-Code hochladen & speichern</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Liste der hochgeladenen QR-Codes in der Verwaltung -->
+            <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="font-display text-lg font-bold text-navy-900">
+                        Hochgeladene QR-Codes (<span id="manage-count">0</span>)
+                    </h3>
+                    <button onclick="resetToExamples()" class="text-xs font-semibold text-slate-500 hover:text-navy-900 underline cursor-pointer">
+                        Beispiel-Karten laden
+                    </button>
+                </div>
+
+                <div id="manage-cards-list" class="space-y-4 max-h-[600px] overflow-y-auto pr-1">
+                    <!-- Dynamisch -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-navy-900">
+                <i data-lucide="compass" class="w-4 h-4 text-ocean-500"></i>
+                <span>AHOI eine Website, erstellt von Schülern für Schüler</span>
+            </div>
+            <p>Informationswebsite für die Studienorientierung</p>
+        </div>
+    </footer>
+
+    <!-- ==================== DRUCKANSICHT (NUR BEIM DRUCKEN) ==================== -->
+    <section id="print-section" class="hidden print-only p-8">
+        <div class="border-b-2 border-navy-900 pb-4 mb-6 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-extrabold text-navy-900">AHOI</h1>
+                <p class="text-sm text-slate-600">QR-Code Info-Stationen zu Studienwahl-Tests, Studiengängen & Hochschulen</p>
+            </div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Studienorientierung</span>
+        </div>
+        <div id="print-grid-container" class="print-grid"></div>
+    </section>
+
+    <!-- ==================== MODAL: PASSWORTABFRAGE FÜR ADMIN-BEREICH ==================== -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-xs no-print" onclick="if(event.target === this) closePasswordModal()">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closePasswordModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-navy-900 text-ocean-400 flex items-center justify-center mb-4 shadow-md shadow-navy-900/15">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-navy-900 mb-1.5">
+                Admin-Bereich geschützt
+            </h3>
+            <p class="text-sm text-slate-500 mb-5 leading-relaxed">
+                Bitte gib das Admin-Passwort ein, um neue QR-Codes zur Studienorientierung hochzuladen oder bestehende Karten zu bearbeiten.
+            </p>
+
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+                <div>
+                    <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Passwort
+                    </label>
+                    <input type="password" id="admin-password-input" autocomplete="off" placeholder="Passwort eingeben..."
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-ocean-500 focus:outline-none text-sm font-medium text-navy-900">
+                    <p id="password-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-2 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                        <span>Falsches Passwort. Bitte versuche es erneut.</span>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button type="button" onclick="closePasswordModal()" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-sm transition cursor-pointer">
+                        Abbrechen
+                    </button>
+                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-ocean-500 hover:bg-ocean-600 text-white font-bold text-sm shadow-md shadow-ocean-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        <span>Entsperren</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: QR-CODE ZOOM / VOLLBILD ZUM SCANNEN ==================== -->
+    <div id="zoom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/85 backdrop-blur-xs no-print" onclick="if(event.target === this) closeZoomModal()">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative text-center">
+            <button onclick="closeZoomModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <span id="zoom-category" class="inline-block px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 text-xs font-bold mb-3"></span>
+            <h3 id="zoom-title" class="font-display text-xl font-bold text-navy-900 mb-2"></h3>
+            <p id="zoom-desc" class="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed"></p>
+
+            <!-- Großes QR Bild -->
+            <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 inline-block mb-6 shadow-inner">
+                <img id="zoom-qr-img" src="" alt="QR-Code Großansicht" class="w-56 h-56 object-contain mx-auto bg-white rounded-xl p-2 border border-slate-200">
+            </div>
+
+            <div id="zoom-link-container" class="mb-4 flex flex-col gap-2">
+                <button id="zoom-pdf-btn" type="button" class="hidden inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-ocean-500 hover:bg-ocean-600 text-white text-sm font-semibold transition cursor-pointer">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>PDF im Viewer öffnen</span>
+                </button>
+                <a id="zoom-link-btn" href="#" target="_blank" class="hidden inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <span>Direkt zur Website</span>
+                </a>
+            </div>
+
+            <p class="text-[11px] text-slate-400">Tipp: Halte deine Smartphone-Kamera direkt auf diesen Bildschirm, um den Code einzuscannen.</p>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PDF-VIEWER ==================== -->
+    <div id="pdf-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/85 backdrop-blur-xs no-print" onclick="if(event.target === this) closePdfModal()">
+        <div class="bg-white rounded-3xl max-w-4xl w-full h-[85vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <h3 id="pdf-viewer-title" class="font-display text-base sm:text-lg font-bold text-navy-900 truncate">
+                        PDF Dokument
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="pdf-external-link" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-ocean-500 hover:bg-ocean-600 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">In neuem Tab öffnen</span>
+                    </a>
+                    <button onclick="closePdfModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Eingebetteter PDF-Viewer -->
+            <div class="flex-1 w-full bg-slate-100 rounded-2xl overflow-hidden mt-4 border border-slate-200">
+                <iframe id="pdf-viewer-frame" src="" class="w-full h-full border-none" title="PDF Viewer"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KAMERA SCANNER SIMULATION ==================== -->
+    <div id="scanner-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/85 backdrop-blur-xs no-print" onclick="if(event.target === this) closeScannerModal()">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeScannerModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-ocean-50 text-ocean-600 flex items-center justify-center">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-display text-lg font-bold text-navy-900">QR-Code Scanner</h3>
+                    <p class="text-xs text-slate-500">Kamera auf einen physischen QR-Code im Raum richten</p>
+                </div>
+            </div>
+
+            <div id="reader" class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 mb-4"></div>
+
+            <div id="scanner-result-box" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm mb-4">
+                <p class="font-bold flex items-center gap-1.5 mb-1">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> QR-Code erfolgreich erkannt!
+                </p>
+                <p id="scanner-result-text" class="text-xs text-emerald-700 break-all"></p>
+            </div>
+
+            <button onclick="closeScannerModal()" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-sm transition cursor-pointer">
+                Scanner schließen
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const STORAGE_KEY = 'ahoi_studienorientierung_qrcodes_v2';
+        const ADMIN_PASSWORD = '31.07.09';
+
+        // 6 vordefinierte Beispiel-Karten strikt zum Thema Studienorientierung
+        const EXAMPLE_CARDS = [
+            {
+                id: 'study-1',
+                title: 'OSA – Online Self-Assessment & Studienwahltest',
+                category: 'Studienwahl-Tests',
+                description: 'Teste interaktiv, welche Studienfächer zu deinen Stärken und Interessen passen. Viele Universitäten bieten fachspezifische Online-Self-Assessments mit realistischen Beispielaufgaben an.',
+                link: 'https://www.osa-portal.de',
+                qrSeed: 'https://www.osa-portal.de',
+                imageData: '',
+                pdfData: '',
+                pdfName: '',
+                isExample: true
+            },
+            {
+                id: 'study-2',
+                title: 'Hochschulkompass – Alle Studiengänge entdecken',
+                category: 'Studiengänge & Fächer',
+                description: 'Durchsuche über 21.000 Bachelor- und Masterstudiengänge an deutschen Universitäten und Fachhochschulen – filterbar nach Studienort, Fachrichtung, Zulassungsfreiheit und Abschluss.',
+                link: 'https://www.hochschulkompass.de',
+                qrSeed: 'https://www.hochschulkompass.de',
+                imageData: '',
+                pdfData: '',
+                pdfName: '',
+                isExample: true
+            },
+            {
+                id: 'study-3',
+                title: 'Check-U – Interessen & Stärken für das Studium testen',
+                category: 'Studienwahl-Tests',
+                description: 'Das offizielle Erkundungstool der Bundesagentur für Arbeit analysiert deine Fähigkeiten, sozialen Kompetenzen und fachlichen Vorlieben und schlägt dir passende Studienfelder vor.',
+                link: 'https://www.arbeitsagentur.de/bildung/welche-ausbildung-welches-studium-passt',
+                qrSeed: 'https://www.arbeitsagentur.de/bildung/welche-ausbildung-welches-studium-passt',
+                imageData: '',
+                pdfData: '',
+                pdfName: '',
+                isExample: true
+            },
+            {
+                id: 'study-4',
+                title: 'Hochschulstart & NC-Werte: Bewerbung richtig planen',
+                category: 'Bewerbung & NC',
+                description: 'Alle wichtigen Infos zu Bewerbungsfristen, Numerus Clausus (NC), Eignungstests und dem zentralen Vergabeverfahren für zulassungsbeschränkte Studiengänge.',
+                link: 'https://www.hochschulstart.de',
+                qrSeed: 'https://www.hochschulstart.de',
+                imageData: '',
+                pdfData: '',
+                pdfName: '',
+                isExample: true
+            },
+            {
+                id: 'study-5',
+                title: 'BAföG & Stipendien-Check für Studienstarter',
+                category: 'Studienfinanzierung & BAföG',
+                description: 'Wie finanziere ich mein Studium? Finde heraus, ob du Anspruch auf BAföG hast und welche Stipendienprogramme dich bereits ab dem ersten Semester unterstützen.',
+                link: 'https://www.bafög.de',
+                qrSeed: 'https://www.bafög.de',
+                imageData: '',
+                pdfData: '',
+                pdfName: '',
+                isExample: true
+            },
+            {
+                id: 'study-6',
+                title: 'Tag der offenen Tür & Campus-Rundgang',
+                category: 'Hochschulen & Campus',
+                description: 'Erlebe Vorlesungen live, sprich mit Studierenden aus höheren Semestern und lerne Hörsäle, Bibliotheken sowie Studierendenwohnheime direkt vor Ort kennen.',
+                link: 'https://www.studis-online.de/studieninfos/tag-der-offenen-tuer.php',
+                qrSeed: 'https://www.studis-online.de/studieninfos/tag-der-offenen-tuer.php',
+                imageData: '',
+                pdfData: '',
+                pdfName: '',
+                isExample: true
+            }
+        ];
+
+        let qrCards = [];
+        let activeCategory = 'Alle';
+        let currentUploadedImageData = '';
+        let currentUploadedPdfData = '';
+        let currentUploadedPdfName = '';
+        let scannerInstance = null;
+        let isAdminUnlocked = false;
+
+        // Initialisierung
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            
+            // Prüft beim Laden der Seite, ob ein QR-Code-Link (?openPdf=...) aufgerufen wurde
+            const params = new URLSearchParams(window.location.search);
+            const pdfCardId = params.get('openPdf');
+            if (pdfCardId) {
+                setTimeout(() => openPdfModal(pdfCardId), 300);
+            }
+        });
+
+        function initApp() {
+            loadFromStorage();
+            renderVisitorCards();
+            lucide.createIcons();
+        }
+
+        function loadFromStorage() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                if (data) {
+                    qrCards = JSON.parse(data);
+                } else {
+                    qrCards = createInitialExamples();
+                    saveToStorage();
+                }
+            } catch (e) {
+                qrCards = createInitialExamples();
+            }
+        }
+
+        function createInitialExamples() {
+            return EXAMPLE_CARDS.map(card => {
+                const fallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(card.qrSeed)}`;
+                return { ...card, imageData: fallbackUrl };
+            });
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(qrCards));
+            } catch (e) {
+                showToast('Speicherlimit im Browser erreicht. Bitte kleinere Bild- oder PDF-Dateien verwenden.', 'error');
+            }
+        }
+
+        // Passwort-geschützten Zugriff auf den Admin-Bereich anfordern
+        function requestManageAccess() {
+            if (isAdminUnlocked) {
+                switchView('manage');
+                return;
+            }
+            const input = document.getElementById('admin-password-input');
+            const err = document.getElementById('password-error-msg');
+            input.value = '';
+            err.classList.add('hidden');
+            openModal('password-modal');
+            setTimeout(() => input.focus(), 80);
+            lucide.createIcons();
+        }
+
+        function closePasswordModal() {
+            closeModal('password-modal');
+        }
+
+        function verifyAdminPassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('admin-password-input');
+            const err = document.getElementById('password-error-msg');
+
+            if (input.value === ADMIN_PASSWORD) {
+                isAdminUnlocked = true;
+                err.classList.add('hidden');
+                closePasswordModal();
+                updateAdminLockUI();
+                switchView('manage');
+                showToast('Admin-Bereich erfolgreich entsperrt!', 'success');
+            } else {
+                err.classList.remove('hidden');
+                input.select();
+                lucide.createIcons();
+            }
+        }
+
+        function lockAdminMode() {
+            isAdminUnlocked = false;
+            resetUploadForm();
+            updateAdminLockUI();
+            switchView('visitor');
+            showToast('Admin-Bereich wurde wieder gesperrt.', 'info');
+        }
+
+        function updateAdminLockUI() {
+            const lockIcon = document.getElementById('manage-lock-icon');
+            if (!lockIcon) return;
+            lockIcon.setAttribute('data-lucide', isAdminUnlocked ? 'unlock' : 'lock');
+            lucide.createIcons();
+        }
+
+        // Ansicht wechseln (Besucher vs. Verwaltung)
+        function switchView(view) {
+            if (view === 'manage' && !isAdminUnlocked) {
+                requestManageAccess();
+                return;
+            }
+
+            const visitorEl = document.getElementById('view-visitor');
+            const manageEl = document.getElementById('view-manage');
+            const btnVisitor = document.getElementById('btn-view-visitor');
+            const btnManage = document.getElementById('btn-view-manage');
+
+            if (view === 'visitor') {
+                visitorEl.classList.remove('hidden');
+                manageEl.classList.add('hidden');
+                btnVisitor.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-navy-900 shadow-xs cursor-pointer';
+                btnManage.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-navy-900 cursor-pointer';
+                renderVisitorCards();
+            } else {
+                visitorEl.classList.add('hidden');
+                manageEl.classList.remove('hidden');
+                btnManage.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-navy-900 shadow-xs cursor-pointer';
+                btnVisitor.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-navy-900 cursor-pointer';
+                renderManageList();
+            }
+            lucide.createIcons();
+        }
+
+        // Filter für Besucher-Ansicht
+        function setFilter(category) {
+            activeCategory = category;
+            const buttons = document.querySelectorAll('#category-filters button');
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-cat') === category) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-white shadow-xs shrink-0 transition cursor-pointer';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 shrink-0 transition cursor-pointer';
+                }
+            });
+            renderVisitorCards();
+        }
+
+        // Besucher-Karten rendern
+        function renderVisitorCards() {
+            const grid = document.getElementById('visitor-cards-grid');
+            const emptyState = document.getElementById('visitor-empty-state');
+            const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
+
+            let filtered = qrCards.filter(card => {
+                const matchesCat = (activeCategory === 'Alle' || card.category === activeCategory);
+                const matchesSearch = card.title.toLowerCase().includes(searchVal) || card.description.toLowerCase().includes(searchVal) || card.category.toLowerCase().includes(searchVal);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(card => `
+                <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 text-xs font-semibold border border-ocean-100">
+                                ${card.category}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                ${card.pdfData ? `<button onclick="openPdfModal('${card.id}')" title="PDF im Viewer öffnen" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF</button>` : ''}
+                                ${card.link ? `<a href="${card.link}" target="_blank" title="Direktlink öffnen" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-ocean-50 text-slate-500 hover:text-ocean-600 flex items-center justify-center transition"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}
+                            </div>
+                        </div>
+
+                        <h3 class="font-display text-lg font-bold text-navy-900 mb-2 group-hover:text-ocean-600 transition">
+                            ${card.title}
+                        </h3>
+                        <p class="text-slate-500 text-xs sm:text-sm line-clamp-3 mb-6 leading-relaxed">
+                            ${card.description}
+                        </p>
+                    </div>
+
+                    <!-- QR-Code Bild Box zum Anklicken & Vergrößern -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-col items-center">
+                        <div onclick="openZoomModal('${card.id}')" class="bg-slate-50 hover:bg-ocean-50/50 p-4 rounded-2xl border border-slate-200/80 hover:border-ocean-300 transition cursor-pointer w-full flex items-center justify-center group/qr">
+                            <img src="${card.imageData}" alt="${card.title}" class="w-36 h-36 object-contain bg-white p-1 rounded-xl shadow-2xs group-hover/qr:scale-105 transition">
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 group-hover:text-ocean-600 mt-2 transition">
+                            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                            <span>Tippen zum Vergrößern & Scannen</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Bild Upload Handler im Admin-Bereich
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentUploadedImageData = e.target.result;
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                const previewContainer = document.getElementById('upload-preview-container');
+                previewContainer.classList.remove('hidden');
+                document.getElementById('upload-preview-img').src = currentUploadedImageData;
+                lucide.createIcons();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // PDF Upload Handler im Admin-Bereich
+        function handlePdfUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.type !== 'application/pdf') {
+                showToast('Bitte wähle eine gültige PDF-Datei aus.', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentUploadedPdfData = e.target.result;
+                currentUploadedPdfName = file.name;
+                const statusEl = document.getElementById('pdf-upload-status');
+                statusEl.innerText = `✓ PDF geladen: ${file.name}`;
+                statusEl.classList.remove('hidden');
+                document.getElementById('btn-remove-pdf').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePdfUpload() {
+            currentUploadedPdfData = '';
+            currentUploadedPdfName = '';
+            document.getElementById('card-pdf-file').value = '';
+            document.getElementById('pdf-upload-status').classList.add('hidden');
+            document.getElementById('btn-remove-pdf').classList.add('hidden');
+        }
+
+        // QR-Code-Karte speichern oder aktualisieren
+        function handleSaveCard(event) {
+            event.preventDefault();
+            if (!isAdminUnlocked) {
+                requestManageAccess();
+                return;
+            }
+            const editId = document.getElementById('edit-card-id').value;
+            const title = document.getElementById('card-title').value.trim();
+            const category = document.getElementById('card-category').value;
+            const description = document.getElementById('card-desc').value.trim();
+            const link = document.getElementById('card-link').value.trim();
+
+            if (!title || !description) {
+                showToast('Bitte fülle Titel und Beschreibung aus.', 'error');
+                return;
+            }
+
+            let imageData = currentUploadedImageData;
+            const cardId = editId || ('card-' + Date.now());
+            const directPdfPageUrl = `${window.location.origin}${window.location.pathname}?openPdf=${cardId}`;
+            const qrTarget = link || (currentUploadedPdfData ? directPdfPageUrl : title);
+
+            if (editId) {
+                const existing = qrCards.find(c => c.id === editId);
+                if (!imageData && existing) {
+                    imageData = existing.imageData;
+                }
+                if (!imageData) {
+                    imageData = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrTarget)}`;
+                }
+
+                qrCards = qrCards.map(c => c.id === editId ? {
+                    ...c,
+                    title,
+                    category,
+                    description,
+                    link,
+                    imageData,
+                    pdfData: currentUploadedPdfData,
+                    pdfName: currentUploadedPdfName,
+                    isExample: false
+                } : c);
+
+                showToast('QR-Code erfolgreich aktualisiert!', 'success');
+            } else {
+                if (!imageData) {
+                    imageData = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrTarget)}`;
+                }
+
+                const newCard = {
+                    id: cardId,
+                    title,
+                    category,
+                    description,
+                    link,
+                    imageData,
+                    pdfData: currentUploadedPdfData,
+                    pdfName: currentUploadedPdfName,
+                    isExample: false
+                };
+
+                qrCards.unshift(newCard);
+                showToast('Neuer QR-Code erfolgreich hochgeladen!', 'success');
+            }
+
+            saveToStorage();
+            resetUploadForm();
+            renderManageList();
+            renderVisitorCards();
+        }
+
+        function resetUploadForm() {
+            document.getElementById('edit-card-id').value = '';
+            document.getElementById('card-title').value = '';
+            document.getElementById('card-desc').value = '';
+            document.getElementById('card-link').value = '';
+            document.getElementById('card-image-file').value = '';
+            removePdfUpload();
+
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.getElementById('upload-preview-container').classList.add('hidden');
+            document.getElementById('form-title').innerText = 'Neuen QR-Code hochladen';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('btn-submit-card').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>QR-Code hochladen & speichern</span>';
+            lucide.createIcons();
+        }
+
+        function editCard(id) {
+            if (!isAdminUnlocked) {
+                requestManageAccess();
+                return;
+            }
+            const card = qrCards.find(c => c.id === id);
+            if (!card) return;
+
+            document.getElementById('edit-card-id').value = card.id;
+            document.getElementById('card-title').value = card.title;
+            document.getElementById('card-category').value = card.category;
+            document.getElementById('card-desc').value = card.description;
+            document.getElementById('card-link').value = card.link || '';
+
+            if (card.imageData) {
+                currentUploadedImageData = card.imageData;
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                const previewContainer = document.getElementById('upload-preview-container');
+                previewContainer.classList.remove('hidden');
+                document.getElementById('upload-preview-img').src = card.imageData;
+            }
+
+            if (card.pdfData) {
+                currentUploadedPdfData = card.pdfData;
+                currentUploadedPdfName = card.pdfName || 'Dokument.pdf';
+                const statusEl = document.getElementById('pdf-upload-status');
+                statusEl.innerText = `✓ PDF geladen: ${currentUploadedPdfName}`;
+                statusEl.classList.remove('hidden');
+                document.getElementById('btn-remove-pdf').classList.remove('hidden');
+            } else {
+                removePdfUpload();
+            }
+
+            document.getElementById('form-title').innerText = 'QR-Code bearbeiten';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('btn-submit-card').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Änderungen speichern</span>';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function deleteCard(id) {
+            if (!isAdminUnlocked) {
+                requestManageAccess();
+                return;
+            }
+            qrCards = qrCards.filter(c => c.id !== id);
+            saveToStorage();
+            renderManageList();
+            renderVisitorCards();
+            showToast('QR-Code wurde entfernt.', 'info');
+        }
+
+        function resetToExamples() {
+            if (!isAdminUnlocked) {
+                requestManageAccess();
+                return;
+            }
+            qrCards = createInitialExamples();
+            saveToStorage();
+            renderManageList();
+            renderVisitorCards();
+            showToast('Die Beispiel-Karten zur Studienorientierung wurden wiederhergestellt.', 'info');
+        }
+
+        function renderManageList() {
+            const listEl = document.getElementById('manage-cards-list');
+            document.getElementById('manage-count').innerText = qrCards.length;
+
+            if (qrCards.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        <i data-lucide="folder-open" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                        <p class="text-sm font-medium">Keine QR-Codes vorhanden.</p>
+                        <p class="text-xs">Lade links deinen ersten QR-Code hoch.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            listEl.innerHTML = qrCards.map(card => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition">
+                    <div class="flex items-center gap-4">
+                        <img src="${card.imageData}" alt="" class="w-16 h-16 object-contain bg-white rounded-xl p-1 border border-slate-200 shrink-0">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-700 text-[11px] font-bold border border-ocean-100">${card.category}</span>
+                                ${card.pdfData ? '<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-semibold border border-rose-100">Mit PDF</span>' : ''}
+                                ${card.isExample ? '<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-medium">Beispiel</span>' : ''}
+                            </div>
+                            <h4 class="font-display font-bold text-sm text-navy-900">${card.title}</h4>
+                            <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">${card.description}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                        <button onclick="editCard('${card.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-500"></i> Bearbeiten
+                        </button>
+                        <button onclick="deleteCard('${card.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i> Löschen
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Backup Export / Import JSON
+        function exportBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(qrCards, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "ahoi_studienorientierung_backup.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Backup erfolgreich heruntergeladen!', 'success');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        qrCards = imported;
+                        saveToStorage();
+                        renderManageList();
+                        renderVisitorCards();
+                        showToast('Backup erfolgreich importiert!', 'success');
+                    } else {
+                        showToast('Ungültiges Backup-Format.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Fehler beim Lesen der JSON-Datei.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Drucken der QR-Code Stationen als Übersicht
+        function printQRSheet() {
+            const container = document.getElementById('print-grid-container');
+            container.innerHTML = qrCards.map(card => `
+                <div class="print-card flex flex-col items-center text-center">
+                    <span class="text-xs font-bold text-ocean-700 mb-1 uppercase tracking-wider">${card.category}</span>
+                    <h3 class="font-bold text-base text-navy-900 mb-2">${card.title}</h3>
+                    <img src="${card.imageData}" alt="" class="w-44 h-44 object-contain my-2 bg-white p-1 border border-slate-300 rounded-lg">
+                    <p class="text-xs text-slate-600 mt-2">${card.description}</p>
+                    ${card.link ? `<p class="text-[10px] text-slate-400 mt-1">Link: ${card.link}</p>` : ''}
+                </div>
+            `).join('');
+
+            window.print();
+        }
+
+        // Modal Steuerung
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Zoom Modal für Besucher
+        function openZoomModal(id) {
+            const card = qrCards.find(c => c.id === id);
+            if (!card) return;
+
+            document.getElementById('zoom-category').innerText = card.category;
+            document.getElementById('zoom-title').innerText = card.title;
+            document.getElementById('zoom-desc').innerText = card.description;
+            document.getElementById('zoom-qr-img').src = card.imageData;
+
+            const pdfBtn = document.getElementById('zoom-pdf-btn');
+            if (card.pdfData) {
+                pdfBtn.onclick = () => openPdfModal(card.id);
+                pdfBtn.classList.remove('hidden');
+            } else {
+                pdfBtn.classList.add('hidden');
+            }
+
+            const linkBtn = document.getElementById('zoom-link-btn');
+            if (card.link) {
+                linkBtn.href = card.link;
+                linkBtn.classList.remove('hidden');
+            } else {
+                linkBtn.classList.add('hidden');
+            }
+
+            openModal('zoom-modal');
+            lucide.createIcons();
+        }
+
+        function closeZoomModal() {
+            closeModal('zoom-modal');
+        }
+
+        // PDF-Viewer öffnen & schließen
+        function openPdfModal(id) {
+            const card = qrCards.find(c => c.id === id);
+            if (!card || !card.pdfData) return;
+
+            document.getElementById('pdf-viewer-title').innerText = card.pdfName || card.title;
+            document.getElementById('pdf-viewer-frame').src = card.pdfData;
+            document.getElementById('pdf-external-link').href = card.pdfData;
+            
+            closeZoomModal();
+            openModal('pdf-viewer-modal');
+            lucide.createIcons();
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdf-viewer-frame').src = '';
+            closeModal('pdf-viewer-modal');
+        }
+
+        // Kamera Scanner Modal
+        function openScannerModal() {
+            openModal('scanner-modal');
+            document.getElementById('scanner-result-box').classList.add('hidden');
+
+            setTimeout(() => {
+                if (!scannerInstance) {
+                    scannerInstance = new Html5Qrcode("reader");
+                }
+                scannerInstance.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    (decodedText) => {
+                        const resBox = document.getElementById('scanner-result-box');
+                        const resText = document.getElementById('scanner-result-text');
+                        resText.innerText = decodedText;
+                        resBox.classList.remove('hidden');
+
+                        // Wenn es eine URL ist, direkt klickbar machen
+                        if (decodedText.startsWith('http://') || decodedText.startsWith('https://')) {
+                            resText.innerHTML = `<a href="${decodedText}" target="_blank" class="underline font-bold text-emerald-900">${decodedText} (Öffnen)</a>`;
+                        }
+                    },
+                    (errorMessage) => {
+                        // Scan-Fehler ignorieren während des Suchlaufs
+                    }
+                ).catch(err => {
+                    console.log("Kamera-Start fehlgeschlagen:", err);
+                    document.getElementById('reader').innerHTML = `
+                        <div class="p-8 text-center text-slate-300">
+                            <i data-lucide="camera-off" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                            <p class="text-xs">Kamerazugriff nicht möglich oder blockiert.</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                });
+            }, 100);
+        }
+
+        function closeScannerModal() {
+            if (scannerInstance) {
+                scannerInstance.stop().then(() => {
+                    scannerInstance.clear();
+                }).catch(err => {
+                    console.log("Scanner Stopp Fehler", err);
+                });
+            }
+            closeModal('scanner-modal');
+        }
+
+        // Toast Benachrichtigungen
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-navy-900 text-white';
+            let iconName = 'check-circle-2';
+            let iconColor = 'text-emerald-400';
+
+            if (type === 'error') {
+                bgClass = 'bg-rose-600 text-white';
+                iconName = 'alert-circle';
+                iconColor = 'text-rose-200';
+            } else if (type === 'info') {
+                bgClass = 'bg-ocean-600 text-white';
+                iconName = 'info';
+                iconColor = 'text-ocean-200';
+            }
+
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold pointer-events-auto transition-all transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
